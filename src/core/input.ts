@@ -25,6 +25,10 @@ export class Input {
     document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === el; });
   }
 
+  /** Simular teclas (pruebas). */
+  press(code: string) { this.down.add(code); this.pressed.add(code); }
+  release(code: string) { this.down.delete(code); }
+
   requestLock() {
     if (!this.locked) this.el.requestPointerLock?.();
   }

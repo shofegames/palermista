@@ -62,17 +62,29 @@ export class Engine {
     this.renderer.setAnimationLoop((time) => this.tick(time));
   }
 
+  /** Avanza un cuadro a mano (pruebas automáticas con la pestaña en segundo plano). */
+  step(dt: number, render = true) {
+    this.manualT += dt;
+    for (const u of this.updaters) u(dt, this.manualT);
+    if (render) this.renderFrame();
+  }
+  private manualT = 0;
+
+  private renderFrame() {
+    const step = 220 / 2048;
+    const fx = Math.round(this.focus.x / step) * step, fz = Math.round(this.focus.z / step) * step;
+    this.sun.target.position.set(fx, 0, fz);
+    this.sun.position.set(fx + this.sunDir.x * 300, this.sunDir.y * 300, fz + this.sunDir.z * 300);
+    this.renderer.render(this.scene, this.camera);
+  }
+
   private tick(time: number) {
     this.timer.update(time);
     const dt = Math.min(0.05, this.timer.getDelta());
     const t = this.timer.getElapsed();
     if (!this.paused) for (const u of this.updaters) u(dt, t);
     // Las sombras siguen al foco, en pasos de un texel para que no tiemblen.
-    const step = 220 / 2048;
-    const fx = Math.round(this.focus.x / step) * step, fz = Math.round(this.focus.z / step) * step;
-    this.sun.target.position.set(fx, 0, fz);
-    this.sun.position.set(fx + this.sunDir.x * 300, this.sunDir.y * 300, fz + this.sunDir.z * 300);
-    this.renderer.render(this.scene, this.camera);
+    this.renderFrame();
     this.frames++;
     if (t - this.fpsT >= 0.5) { this.fps = this.frames / (t - this.fpsT); this.frames = 0; this.fpsT = t; }
   }

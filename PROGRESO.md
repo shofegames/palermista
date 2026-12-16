@@ -56,3 +56,42 @@ npm install
 npm run dev        # abrí http://localhost:5173
 ```
 Para ver una vista fija: `http://localhost:5173/?cam=x,y,z,yaw,pitch`. Por ejemplo, `?cam=-60,520,380,0,-1.5707` es la vista desde arriba para comparar con la captura, y `?cam=-92,9,390,0.85,-0.38` es la esquina de Güemes y Gurruchaga.
+
+## Fase 3 — Jugador ✅
+
+**Qué hice**
+- **Física con Rapier** (`src/physics/physics.ts`), con un paso fijo de 60 Hz e interpolación al dibujar. Cuando se carga un tile se crean sus colisionadores:
+  - Edificios: malla de paredes y techo.
+  - Veredas: losas de 15 cm.
+  - Cordones: una pared invisible de 70 cm que solo frena a los autos. El peatón la sube como un escalón.
+  - Un borde alrededor de la zona para no caerse del mapa.
+- **Personaje** (`src/actors/human.ts`, `src/player/player.ts`): humanoide hecho de piezas, con caminata animada.
+  - Usa el controlador de personaje de Rapier: sube escalones (cordón), se pega al piso y se desliza contra las paredes.
+  - WASD para caminar (2 m/s), Shift para correr (6,2 m/s), Espacio para saltar.
+- **Cámara en tercera persona** (`src/player/camera.ts`): se orbita con el mouse y la rueda hace zoom. Si hay una pared entre la cámara y el jugador, la cámara se acerca para no quedar adentro del edificio. Manejando, vuelve sola detrás del auto.
+- **Autos** (`src/vehicles/carModel.ts`): modelos hechos por código (sedán, hatchback, SUV, utilitario y **taxi porteño**, negro con techo amarillo y cartel). Se van a reutilizar en el tránsito de la Fase 4.
+- **Manejo** (`src/vehicles/drivable.ts`): vehículo de Rapier con suspensión por rayos, tracción trasera y dirección delantera.
+  - W acelera, S frena o da marcha atrás, A/D dobla, Espacio es el freno de mano.
+  - Velocidad máxima de unos 90 km/h.
+- **Subir y bajar del auto**: F sube al auto más cercano (a menos de 3,6 m). F de nuevo baja por la puerta del conductor (izquierda). Si está tapada baja por la derecha, y si no, por atrás.
+- Hay 4 autos manejables estacionados en los carriles de estacionamiento reales cerca del punto de inicio, mirando en el sentido del tránsito.
+- **Minimapa** (`src/ui/minimap.ts`): circular, gira con la cámara. Muestra calles con su ancho real, manzanas, edificios, plazas, los nombres de las calles (siempre derechos), el norte y la flecha del jugador.
+- HUD con la calle actual, los km/h al manejar y el aviso "F subir al auto". F9 cambia a la cámara libre de la Fase 2.
+
+**Decisiones**
+- Los autos no pueden volcar: su rotación está bloqueada en los ejes horizontales. La zona es plana y así un choque a 70 km/h contra un cordón nunca deja un auto dado vuelta y trabado. La suspensión igual se ve en las ruedas.
+- Los autos no se suben a la vereda: el cordón es una pared para ellos. En la realidad se puede, pero así los autos no invaden la vereda de los peatones.
+- El build pesa 5 MB porque Rapier incluye su WebAssembly dentro del JS. Comprimido con gzip baja a unos 2 MB.
+
+**Cómo lo probé** (automático, con el juego avanzando cuadro a cuadro)
+- **A pie**: 41 recorridos corriendo desde puntos al azar de toda la zona, con cambios de dirección. Ninguno entró a un edificio ni se cayó del mapa.
+- **En auto**: 35 recorridos desde calles al azar, arrancando torcidos a propósito y volanteando, con picos de 70–90 km/h. Ninguno quedó sobre la vereda ni dentro de un edificio, y ninguno se inclinó más de 10°.
+- **Auto contra auto**: el auto del jugador empuja al estacionado y los dos nunca se superponen.
+- **Rendimiento**: 0,2 ms de lógica por cuadro y 2,2 ms en total contando el render. Unas 175 llamadas de dibujo.
+- Consola sin errores. `npm run build` OK.
+
+**Cómo lo pruebo yo**
+```
+npm run dev        # http://localhost:5173  (con ?debug muestra fps, draw calls y posición)
+```
+Hacé click en la pantalla para mirar con el mouse. Caminá hasta un auto estacionado y apretá F.
