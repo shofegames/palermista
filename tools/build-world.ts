@@ -166,13 +166,7 @@ for (const p of parcels) {
       name = ob.tags.name ?? name;
     }
   }
-  // Lados de frente: los que están cerca del eje de la calle que rodea la manzana.
-  const front: number[] = [];
-  for (let i = 0; i < p.poly.length; i++) {
-    const a = p.poly[i], b = p.poly[(i + 1) % p.poly.length];
-    if (G.dist(a, b) < 1.5) continue;
-    if (G.distToPolygonEdge(G.lerp(a, b, 0.5), face.poly) < 17) front.push(i);
-  }
+  const front = frontEdges(p.poly, face.poly, 1.5);
   let poly = p.poly;
   // Si la superficie cubierta es bastante menor que lote × pisos, el edificio no ocupa todo el fondo:
   // se recorta desde atrás (deja patio / contrafrente), solo en lotes con un único frente.
@@ -193,11 +187,7 @@ for (const p of parcels) {
       if (clipped.length >= 3 && G.signedArea(clipped) > 25) { poly = clipped; trimmed++; }
     }
   }
-  const nf: number[] = [];
-  for (let i = 0; i < poly.length; i++) {
-    const a = poly[i], b = poly[(i + 1) % poly.length];
-    if (G.dist(a, b) >= 1 && G.distToPolygonEdge(G.lerp(a, b, 0.5), face.poly) < 17) nf.push(i);
-  }
+  const nf = frontEdges(poly, face.poly, 0.8);
   const puerta = p.info.puertas?.[0];
   buildings.push({
     id: p.smp,
@@ -238,6 +228,31 @@ for (const ob of obs) {
   osmOnly++;
 }
 log(`Edificios: ${buildings.length} (${trimmed} recortados por patio, ${fromOsmLevels} con pisos de OSM, ${osmOnly} solo de OSM, ${empty} lotes sin construir)`);
+
+/**
+ * Lados de un polígono (antihorario) que dan a la calle: cerca del eje de alguna calle de la manzana,
+ * con la cara hacia esa calle y paralelos a ella (o una ochava corta en diagonal).
+ */
+function frontEdges(poly: V2[], facePoly: V2[], minLen: number): number[] {
+  const ring = [...facePoly, facePoly[0]];
+  const out: number[] = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    const len = G.dist(a, b);
+    if (len < minLen) continue;
+    const mid = G.lerp(a, b, 0.5);
+    const dir = G.norm(G.sub(b, a));
+    const outward: V2 = [dir[1], -dir[0]];
+    const r = G.distToPolyline(mid, ring);
+    if (r.d > 17) continue;
+    const toStreet = G.norm(G.sub(r.q, mid));
+    if (G.dot(outward, toStreet) < 0.5) continue;
+    const segDir = G.norm(G.sub(ring[r.seg + 1], ring[r.seg]));
+    const par = Math.abs(G.dot(dir, segDir));
+    if (par > 0.82 || (len < 7 && par > 0.35)) out.push(i);
+  }
+  return out;
+}
 
 function titleCase(s: string): string {
   // "SANTA FE AV." → "Av. Santa Fe", "BORGES, JORGE LUIS" → "Jorge Luis Borges"

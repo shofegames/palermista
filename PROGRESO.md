@@ -29,3 +29,30 @@ Para bajar de nuevo los datos: `npm run osm -- --todas` y después `npm run worl
 
 **Pendiente**
 - Los árboles de OSM son pocos (70). En la Fase 7 se completan las alineaciones de árboles de vereda.
+
+## Fase 2 — Mapa base ✅
+
+**Qué hice**
+- Render con Three.js. Cada tile se arma en pocas mallas fusionadas, una por material: unas 150 llamadas de dibujo y 20 mil triángulos con todo el mapa cargado. En esta máquina cada cuadro tarda menos de 1 ms de GPU.
+- **Calles** con su ancho real (el medido en la Fase 1) y asfalto con textura gastada.
+- **Demarcación**: línea doble amarilla en doble mano, líneas cortadas entre carriles y línea de detención en los cruces con semáforo.
+- **Veredas** elevadas 15 cm, con baldosa gris de 9 panes y **cordón** de hormigón. Las esquinas del cordón son redondeadas (radio 4,5 m).
+- **Sendas peatonales** tipo cebra en cada esquina, ubicadas fuera de la caja del cruce según el ancho de las calles que se cruzan.
+- **Edificios** con la planta exacta del catastro (las **ochavas** vienen en la parcela) y su altura real:
+  - Lados que dan a la calle: planta baja con locales (vidriera, cortina metálica o puerta de edificio) y pisos con ventanas, persianas y balcones.
+  - Lados que no dan a la calle: **medianeras** ciegas, como en Buenos Aires.
+- Parques y plazas en verde (Plaza Italia, Jardín Botánico).
+- **Cámara libre**: hacé click para mirar con el mouse. WASD para moverte, Q/E para bajar y subir, Shift para ir rápido y la rueda para cambiar la velocidad.
+- **Carga por tiles**: se cargan los tiles a menos de 520 m de la cámara y se descargan los que quedan a más de 760 m.
+- HUD con fps, tiles cargados y el nombre de la calle más cercana.
+
+**Decisiones**
+- Las fachadas todavía son genéricas: 4 variantes de módulo de ventana teñidas con colores habituales de Palermo. En la Fase 7 cada edificio pasa a tener su fachada propia.
+- El lado de un edificio cuenta como frente si está paralelo a la calle, mira hacia ella y está a menos de 17 m del eje.
+
+**Cómo lo pruebo**
+```
+npm install
+npm run dev        # abrí http://localhost:5173
+```
+Para ver una vista fija: `http://localhost:5173/?cam=x,y,z,yaw,pitch`. Por ejemplo, `?cam=-60,520,380,0,-1.5707` es la vista desde arriba para comparar con la captura, y `?cam=-92,9,390,0.85,-0.38` es la esquina de Güemes y Gurruchaga.
