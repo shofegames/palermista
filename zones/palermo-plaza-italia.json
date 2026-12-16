@@ -1,0 +1,31 @@
+{
+  "id": "palermo-plaza-italia",
+  "nombre": "Plaza Italia: Santa Fe, Armenia, Charcas y Thames",
+  "calles": [
+    "Avenida Santa Fe",
+    "Armenia",
+    "Charcas",
+    "Thames"
+  ],
+  "poligono": [
+    [
+      -34.5835809,
+      -58.4182457
+    ],
+    [
+      -34.5852955,
+      -58.4209559
+    ],
+    [
+      -34.5830147,
+      -58.4240023
+    ],
+    [
+      -34.5811459,
+      -58.4217643
+    ]
+  ],
+  "anillo": 110,
+  "margenDescarga": 220,
+  "descargado": "2026-12-16T01:12:44.738Z"
+}

@@ -1,0 +1,31 @@
+{
+  "id": "subte-scalabrini-ortiz",
+  "nombre": "Estación Scalabrini Ortiz: Santa Fe, Scalabrini Ortiz, Güemes y Malabia",
+  "calles": [
+    "Avenida Santa Fe",
+    "Raúl Scalabrini Ortiz",
+    "Güemes",
+    "Malabia"
+  ],
+  "poligono": [
+    [
+      -34.5851498,
+      -58.4159562
+    ],
+    [
+      -34.5860552,
+      -58.4174087
+    ],
+    [
+      -34.5852646,
+      -58.4185506
+    ],
+    [
+      -34.584357,
+      -58.4171231
+    ]
+  ],
+  "anillo": 110,
+  "margenDescarga": 220,
+  "descargado": "2026-12-16T01:14:28.036Z"
+}
